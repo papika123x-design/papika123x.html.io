@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>หมากฮอสไทย ผู้ช่วยแนะนำตาเดิน</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ec;--fg:#222;--mut:#6b6558;--card:#fff;--ln:#d9d2c2;--btn:#e9e2d0;--acc:#1f6feb;--sg:#2ea043}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#16171a;--fg:#ece9e1;--mut:#a29c8e;--card:#202228;--ln:#3a3d46;--btn:#2d3038;--acc:#5aa2ff;--sg:#3fb950}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:-apple-system,"Sarabun","Noto Sans Thai",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px;padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(12px,env(safe-area-inset-bottom))}
+h1{font-size:20px;margin:4px 0 10px}
+#start{text-align:center;margin-top:5vh;max-width:420px;width:100%}
+#start p{color:var(--mut);line-height:1.5;margin:8px 0}
+select{width:100%;padding:12px;font-size:16px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--fg);font-family:inherit}
+.big{display:block;width:100%;margin:12px 0;padding:18px;font-size:20px;border:0;border-radius:14px;background:var(--acc);color:#fff;font-family:inherit}
+.big.alt{background:var(--btn);color:var(--fg)}
+#game{display:none;width:100%;max-width:min(96vw,74vh);flex-direction:column;align-items:center}
+#st{width:100%;background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:16px;line-height:1.45;min-height:72px}
+#st b{color:var(--sg);font-weight:600}
+#st small{color:var(--mut);font-size:13px}
+#bd{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border:3px solid #6b4f33;border-radius:6px;overflow:hidden;touch-action:manipulation}
+.sq{position:relative;display:flex;align-items:center;justify-content:center}
+.sq.l{background:#f3deb0}.sq.d{background:#a4603c}
+.nm{position:absolute;top:2px;right:4px;font-size:clamp(9px,2.9vw,13px);color:#f3deb0;pointer-events:none;z-index:2}
+.sq.lf{background-image:linear-gradient(rgba(255,215,0,.35),rgba(255,215,0,.35))}
+.sq.lt{background-image:linear-gradient(rgba(231,76,60,.5),rgba(231,76,60,.5));box-shadow:inset 0 0 0 3px #e74c3c}
+.sq.sel{box-shadow:inset 0 0 0 4px #f2c744}
+.sq.tg::after{content:"";width:30%;height:30%;border-radius:50%;background:#f2c744;position:absolute}
+.sq.sg{box-shadow:inset 0 0 0 4px var(--sg)}
+.pc{width:78%;height:78%;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,30px);box-shadow:0 2px 4px rgba(0,0,0,.5);z-index:1}
+.pc.me{background:radial-gradient(circle at 35% 30%,#ffb366,#e8772e 60%,#b5531a);border:2px solid #8a3d10;color:#fff}
+.pc.op{background:radial-gradient(circle at 35% 30%,#fff,#c9ccd1 60%,#8b8f96);border:2px solid #6b6f76;color:#444}
+.gh{position:absolute;top:11%;left:11%;opacity:.4;box-shadow:none !important}
+.ar{position:absolute;font-size:clamp(18px,6vw,34px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000;line-height:1;pointer-events:none;z-index:3}
+.xm{position:absolute;font-size:clamp(18px,6vw,34px);color:#e74c3c;font-weight:700;text-shadow:0 0 3px #fff;pointer-events:none;z-index:3}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;width:100%}
+.row button{flex:1;min-height:42px;padding:10px 14px;border:0;border-radius:10px;background:var(--btn);color:var(--fg);font-size:15px;font-family:inherit}
+.rw{background:#2ea043 !important;color:#fff !important}.rd{background:#8a6a45 !important;color:#fff !important}.rl{background:#c0392b !important;color:#fff !important}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:12px;margin:10px 0;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:center}
+td,th{padding:6px 4px;border-bottom:1px solid var(--ln)}
+td:first-child,th:first-child{text-align:left}
+.gm{padding:8px 0;border-bottom:1px solid var(--ln);cursor:pointer}
+.mv{display:none;font-size:13px;color:var(--mut);line-height:1.6;padding:6px 0}
+textarea{width:100%;height:140px;background:var(--card);color:var(--fg);border:1px solid var(--ln);border-radius:8px;font-size:12px;display:none}
+.lg{color:var(--mut);font-size:13px;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<h1>♟ หมากฮอสไทย ผู้ช่วยแนะนำตาเดิน</h1>
+<div id="start">
+<p>การเปิดหมาก (ใช้เมื่อกด "ฉันเริ่มก่อน" หมากฝั่งคุณจะเดินตามสมุดเปิดให้เอง)</p>
+<select id="opsel"></select>
+<button class="big" onclick="startGame(1)">ฉันเริ่มก่อน</button>
+<button class="big alt" onclick="startGame(-1)">ฝ่ายตรงข้ามเริ่มก่อน</button>
+<button class="big alt" onclick="showStats()">สถิติและประวัติ</button>
+</div>
+<div id="stats" style="display:none;width:100%;max-width:520px"></div>
+<div id="game">
+<div id="st"></div>
+<div id="bd"></div>
+<div class="row"><button id="bu" onclick="useSug()" style="display:none">เดินตามแนะนำ</button><button id="au" onclick="toggleAuto()">เดินอัตโนมัติ: เปิด</button></div>
+<div class="row"><button id="rf" onclick="togFly()">ฮอสลงไกลได้: เปิด</button><button id="rm" onclick="togMax()">บังคับกินมากสุด: ปิด</button></div>
+<div class="row"><button id="tr" onclick="togTrail()">เงาตาล่าสุด: เปิด</button></div>
+<div class="row"><button class="rw" onclick="finish('W')">ชนะ</button><button class="rd" onclick="finish('D')">เสมอ</button><button class="rl" onclick="finish('L')">แพ้</button></div>
+<div class="row"><button onclick="undo()">ย้อน</button><button onclick="flip=!flip;render()">กลับด้าน</button><button onclick="toStart()">เริ่มใหม่</button></div>
+<div class="lg">ส้ม = หมากของคุณ · เทา = คู่ต่อสู้ · เลขในช่อง = หมายเลขช่อง 1–32 (นับจากมุมมองของคุณ) · เงาจาง + ลูกศร = ช่องที่เพิ่งออก · พื้นแดง = ช่องที่เพิ่งลง · ✕ = ตัวที่ถูกกิน · แตะหมากของคู่ต่อสู้แล้วแตะช่องที่เขาเดินไป</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const D=[[1,1],[1,-1],[-1,1],[-1,-1]];
+const inb=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const OPEN=[
+ {id:"std",name:"มาตรฐาน",seq:"25-22,22-18,29-25,25-22,26-23,28-24"},
+ {id:"star",name:"ดาวกระจาย",seq:"25-22,26-23,28-24,29-25"},
+ {id:"scis",name:"กรรไกรสวรรค์",seq:"25-22,22-18,26-23,28-24,24-19,31-26"},
+ {id:"five",name:"ห้าแต้ม",seq:"25-21,27-23,28-24,24-20,29-25,25-22"},
+ {id:"tri3",name:"สามตัวเรียง",seq:"25-22,27-23,23-18,29-25"},
+ {id:"epum",name:"อีปุ้ม",seq:"25-22,22-18,27-23,29-25,25-22"},
+ {id:"trs",name:"สามเหลี่ยมสั้น",seq:"25-21,26-23,28-24,29-25,25-22,31-26"},
+ {id:"trl",name:"สามเหลี่ยมใหญ่",seq:"25-22,22-18,26-22,27-23,30-25,31-27"},
+ {id:"thief",name:"โจรสองหน้า",seq:"25-21,21-17,17-13,28-24,24-20,29-25"}
+].map(o=>({id:o.id,name:o.name,mv:o.seq.split(",").map(s=>s.split("-").map(Number))}));
+(function(){let h='<option value="auto">ให้ระบบเลือก (ตามสถิติ)</option>';
+ OPEN.forEach(o=>h+='<option value="'+o.id+'">'+o.name+'</option>');
+ h+='<option value="none">ไม่ใช้สมุดเปิด (เดินตัวแรกเอง)</option>';$("opsel").innerHTML=h})();
+
+let trail=true,flyLand=true,maxRule=false,log=[],saved=false,delArm=false,book=null,sugBook=false;
+const KEY="thaiCheckersV1";let mem={games:[]},storeOk=true;
+function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){storeOk=false}return mem}
+function store(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){storeOk=false;return false}}
+let B,turn,my,flip=false,hist=[],sel=null,legal=[],sug=null,over=false,auto=true,last=null,lastBy=0,tok=0;
+
+function numOf(i){const r=i>>3,c=i&7;return my===1?29-4*r+(c>>1):1+4*r+((7-c)>>1)}
+const txt=m=>{const sp=m.caps.length?"x":"-";return [m.from].concat(m.path).map(numOf).join(sp)};
+
+function init(){const b=new Int8Array(64);
+ for(let r=0;r<2;r++)for(let c=0;c<8;c++)if((r+c)%2===0)b[r*8+c]=1;
+ for(let r=6;r<8;r++)for(let c=0;c<8;c++)if((r+c)%2===0)b[r*8+c]=-1;
+ return b}
+function canCap(b,r,c,col,k){
+ for(const [dr,dc] of D){
+  if(!k&&dr!==col)continue;
+  let rr=r+dr,cc=c+dc;
+  if(k)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
+  if(!inb(rr,cc))continue;
+  if(b[rr*8+cc]*col>=0)continue;
+  const lr=rr+dr,lc=cc+dc;
+  if(inb(lr,lc)&&b[lr*8+lc]===0)return true;
+ }
+ return false;
+}
+function rec(b,r,c,col,k,path,cp,out){
+ let f=false;
+ for(const [dr,dc] of D){
+  if(!k&&dr!==col)continue;
+  let rr=r+dr,cc=c+dc;
+  if(k)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
+  if(!inb(rr,cc))continue;
+  const m=rr*8+cc,q=b[m];
+  if(q*col>=0)continue;
+  let lr=rr+dr,lc=cc+dc;
+  if(!inb(lr,lc)||b[lr*8+lc]!==0)continue;
+  f=true;b[m]=0;cp.push(m);
+  let lands=[];
+  if(k&&flyLand){while(inb(lr,lc)&&b[lr*8+lc]===0){lands.push([lr,lc]);lr+=dr;lc+=dc}}
+  else lands.push([rr+dr,cc+dc]);
+  if(lands.length>1){const ct=lands.filter(x=>canCap(b,x[0],x[1],col,k));if(ct.length)lands=ct}
+  for(const [a,c2] of lands){
+   path.push(a*8+c2);
+   if(!k&&a===(col===1?7:0))out.push({path:path.slice(),caps:cp.slice()});
+   else rec(b,a,c2,col,k,path,cp,out);
+   path.pop();
+  }
+  cp.pop();b[m]=q;
+ }
+ if(!f&&cp.length)out.push({path:path.slice(),caps:cp.slice()});
+}
+function gen(b,col){
+ const cap=[],sm=[];
+ for(let i=0;i<64;i++){
+  const p=b[i];if(p*col<=0)continue;
+  const r=i>>3,c=i&7,k=Math.abs(p)===2,o=[];
+  b[i]=0;rec(b,r,c,col,k,[],[],o);b[i]=p;
+  for(const s of o)cap.push({from:i,path:s.path,caps:s.caps});
+  if(cap.length)continue;
+  for(const [dr,dc] of D){
+   if(!k&&dr!==col)continue;
+   let rr=r+dr,cc=c+dc;
+   while(inb(rr,cc)&&b[rr*8+cc]===0){sm.push({from:i,path:[rr*8+cc],caps:[]});if(!k)break;rr+=dr;cc+=dc}
+  }
+ }
+ if(cap.length){if(!maxRule)return cap;const mx=Math.max(...cap.map(m=>m.caps.length));return cap.filter(m=>m.caps.length===mx)}
+ return sm;
+}
+function apply(b,m,col){
+ const nb=b.slice(),p=nb[m.from];nb[m.from]=0;
+ for(const x of m.caps)nb[x]=0;
+ const e=m.path[m.path.length-1];
+ nb[e]=(Math.abs(p)===1&&(e>>3)===(col===1?7:0))?2*col:p;
+ return nb;
+}
+function ev(b){let s=0;
+ for(let i=0;i<64;i++){const p=b[i];if(!p)continue;
+  const col=p>0?1:-1,r=i>>3;
+  s+=col*(Math.abs(p)===2?330:100+(col===1?r:7-r)*7);}
+ return s}
+let dl,nodes=0;
+function nm(b,col,d,al,be){
+ if((++nodes&1023)===0&&Date.now()>dl)throw 0;
+ const ms=gen(b,col);
+ if(!ms.length)return -9000-d;
+ if(d<=0&&!ms[0].caps.length)return col*ev(b);
+ let best=-1e9;
+ for(const m of ms){
+  const s=-nm(apply(b,m,col),-col,d-1,-be,-al);
+  if(s>best)best=s;if(best>al)al=best;if(al>=be)break;
+ }
+ return best;
+}
+function search(b,col){
+ const ms=gen(b,col);if(ms.length<2)return ms[0];
+ let best=ms[0];dl=Date.now()+1300;
+ for(let d=2;d<=20;d++){
+  try{
+   let bm=null,bs=-1e9,al=-1e9;
+   for(const m of ms){
+    const s=-nm(apply(b,m,col),-col,d-1,-1e9,-al);
+    if(s>bs){bs=s;bm=m}if(bs>al)al=bs;
+   }
+   best=bm;ms.splice(ms.indexOf(bm),1);ms.unshift(bm);
+   if(Math.abs(bs)>8000)break;
+  }catch(e){break}
+ }
+ return best;
+}
+
+function mkBook(o){return{id:o.id,name:o.name,mv:o.mv,used:[],active:true}}
+function smartPick(){
+ const g=load().games;
+ const st=OPEN.map(o=>{const a=g.filter(x=>x.openId===o.id);
+  const w=a.filter(x=>x.result==="W").length,d=a.filter(x=>x.result==="D").length;
+  return{o,n:a.length,s:(w+0.5*d+1)/(a.length+2)}});
+ const fresh=st.filter(x=>x.n<2);
+ if(fresh.length)return fresh[Math.floor(Math.random()*fresh.length)].o;
+ if(Math.random()<0.2)return st[Math.floor(Math.random()*st.length)].o;
+ st.sort((a,b)=>b.s-a.s);return st[0].o;
+}
+function matchBook(m){
+ if(!book||m.path.length!==1)return -1;
+ const a=numOf(m.from),b=numOf(m.path[0]);
+ for(let j=0;j<book.mv.length;j++)if(!book.used.includes(j)&&book.mv[j][0]===a&&book.mv[j][1]===b)return j;
+ return -1;
+}
+function pickBook(){
+ if(!book||!book.active||my!==1)return null;
+ if(book.used.length>=book.mv.length||legal[0].caps.length){book.active=false;return null}
+ const cands=legal.map(m=>({m,j:matchBook(m)})).filter(x=>x.j>=0).sort((a,b)=>a.j-b.j);
+ if(!cands.length){book.active=false;return null}
+ let sc=null;dl=Date.now()+900;
+ try{sc=legal.map(m=>-nm(apply(B,m,turn),-turn,3,-1e9,1e9))}catch(e){sc=null}
+ if(sc){
+  const best=Math.max(...sc);
+  const ok=cands.find(x=>sc[legal.indexOf(x.m)]>=best-120);
+  if(!ok){book.active=false;return null}
+  return ok;
+ }
+ return cands[0];
+}
+
+function startGame(first){
+ my=first;log=[];saved=false;B=init();turn=1;hist=[];sel=null;sug=null;over=false;last=null;lastBy=0;
+ flip=(my===-1);book=null;
+ if(my===1){const v=$("opsel").value;
+  if(v==="auto")book=mkBook(smartPick());
+  else if(v!=="none")book=mkBook(OPEN.find(o=>o.id===v));}
+ $("start").style.display="none";$("stats").style.display="none";$("game").style.display="flex";
+ after();
+}
+function toStart(){tok++;$("game").style.display="none";$("stats").style.display="none";$("start").style.display="block"}
+function after(){
+ legal=gen(B,turn);sug=null;sugBook=false;const t=++tok;
+ if(!legal.length){over=true;render();return}
+ render();
+ if(turn===my){
+  setTimeout(()=>{
+   if(t!==tok||over)return;
+   const r=pickBook();
+   if(r){sug=r.m;sugBook=true}else sug=search(B,turn);
+   render();
+   const free=(hist.length===0&&my===1&&!book);
+   if(auto&&!free)setTimeout(()=>{if(t===tok&&sug)play(sug)},700);
+  },40);
+ }
+}
+function play(m){
+ const bs=book?{a:book.active,u:book.used.slice()}:null;
+ let bk=false;
+ if(turn===my&&book&&book.active){const j=matchBook(m);if(j>=0){book.used.push(j);bk=true}else book.active=false}
+ m.pv=B[m.from];m.cv=m.caps.map(x=>B[x]);
+ log.push({n:log.length+1,side:turn===1?"w":"b",by:turn===my?"me":"opp",from:m.from,path:m.path,caps:m.caps,t:txt(m),sug:(turn===my&&sug)?txt(sug):null,bk});
+ hist.push({B,turn,last,lastBy,bs});
+ last=m;lastBy=turn;B=apply(B,m,turn);turn=-turn;sel=null;over=false;after();
+}
+function undo(){
+ if(!hist.length)return;
+ log.pop();saved=false;const h=hist.pop();
+ if(h.bs&&book){book.active=h.bs.a;book.used=h.bs.u}
+ B=h.B;turn=h.turn;last=h.last;lastBy=h.lastBy;sel=null;over=false;after();
+}
+function useSug(){if(sug)play(sug)}
+function tap(i){
+ if(over)return;
+ const p=B[i];
+ if(p*turn>0){sel=i;render();return}
+ if(sel!==null){
+  const m=legal.find(m=>m.from===sel&&m.path[m.path.length-1]===i);
+  if(m){play(m);return}
+ }
+ sel=null;render();
+}
+function bookLine(){
+ if(!book)return"";
+ const n=book.used.length,L=book.mv.length;
+ if(book.active)return"<br><small>เปิดหมาก: "+book.name+" ("+n+"/"+L+")</small>";
+ return"<br><small>เปิดหมาก: "+book.name+(n>=L?" ครบแล้ว":" (ออกจากสมุดเปิดแล้ว เดินตามระบบ)")+"</small>";
+}
+function render(){
+ const bd=$("bd");bd.innerHTML="";
+ const tg=sel!==null?legal.filter(m=>m.from===sel).map(m=>m.path[m.path.length-1]):[];
+ for(let vr=0;vr<8;vr++)for(let vc=0;vc<8;vc++){
+  const r=flip?vr:7-vr,c=flip?7-vc:vc,i=r*8+c;
+  const d=document.createElement("div");
+  d.className="sq "+((r+c)%2?"l":"d");
+  if(trail&&last){if(i===last.from)d.classList.add("lf");if(i===last.path[last.path.length-1])d.classList.add("lt")}
+  if(i===sel)d.classList.add("sel");
+  if(tg.includes(i))d.classList.add("tg");
+  if(sug&&(i===sug.from||i===sug.path[sug.path.length-1]))d.classList.add("sg");
+  if((r+c)%2===0){const n=document.createElement("span");n.className="nm";n.textContent=numOf(i);d.appendChild(n)}
+  const p=B[i];
+  if(p){
+   const e=document.createElement("div");
+   e.className="pc "+(p*my>0?"me":"op");
+   if(Math.abs(p)===2)e.textContent="♛";
+   d.appendChild(e);
+  }
+  if(trail&&last){
+   if(i===last.from&&last.pv){
+    const g=document.createElement("div");g.className="pc gh "+(last.pv*my>0?"me":"op");
+    if(Math.abs(last.pv)===2)g.textContent="♛";
+    d.appendChild(g);
+    const t=last.path[0],dr=(t>>3)-(last.from>>3),dc=(t&7)-(last.from&7);
+    const dx=(flip?-1:1)*Math.sign(dc),dy=(flip?1:-1)*Math.sign(dr);
+    const a=document.createElement("div");a.className="ar";a.textContent="➤";
+    a.style.transform="rotate("+Math.round(Math.atan2(dy,dx)*180/Math.PI)+"deg)";
+    d.appendChild(a);
+   }else if(last.caps.includes(i)){
+    const k=last.caps.indexOf(i),pv=last.cv?last.cv[k]:0;
+    if(pv){const g=document.createElement("div");g.className="pc gh "+(pv*my>0?"me":"op");if(Math.abs(pv)===2)g.textContent="♛";d.appendChild(g)}
+    const x=document.createElement("div");x.className="xm";x.textContent="✕";d.appendChild(x);
+   }
+  }
+  d.onclick=()=>tap(i);
+  bd.appendChild(d);
+ }
+ const s=$("st");
+ $("bu").style.display=(sug&&!over&&!auto)?"block":"none";
+ const side=turn===1?"ขาว":"ดำ";
+ if(over){s.innerHTML=((-turn)===my?"คุณชนะ ฝ่ายตรงข้ามไม่มีตาเดินแล้ว":"ฝ่ายตรงข้ามชนะ คุณไม่มีตาเดินแล้ว")+" กดปุ่มผลเพื่อบันทึก"+bookLine();return}
+ const cp=legal[0].caps.length?"<br>มีการกินบังคับ":"";
+ if(turn===my){
+  const free=(hist.length===0&&my===1&&!book);
+  s.innerHTML=(free?"ตาแรกของคุณ เดินตัวไหนก็ได้ "+(sug?"หรือแนะนำ: <b>"+txt(sug)+"</b>":"")
+   :"ตาของคุณ "+(sug?(auto?"กำลังเดิน: ":"แนะนำ: ")+"<b>"+txt(sug)+"</b>"+(sugBook?" (ตามสมุดเปิด)":""):"กำลังคิด..."))+cp+bookLine();
+ }else{
+  s.innerHTML="ตาของคู่ต่อสู้ แตะหมากของเขา แล้วแตะช่องที่เขาเดินไป"+cp+
+   (last&&lastBy===my?"<br>ตาที่คุณเดินในเกมจริง: <b>"+txt(last)+"</b>":"")+bookLine();
+ }
+}
+
+function finish(res){
+ if(saved){$("st").textContent="เกมนี้บันทึกแล้ว";return}
+ if(!log.length){$("st").textContent="ยังไม่มีตาเดินให้บันทึก";return}
+ const g={id:Date.now(),date:new Date().toISOString(),iStarted:my===1,result:res,flyLand,maxRule,auto,perspective:my,
+  openId:book?book.id:null,openName:book?book.name:null,bookUsed:book?book.used.length:0,bookLen:book?book.mv.length:0,
+  moves:log.slice()};
+ const d=load();d.games.push(g);const ok=store(d);saved=true;tok++;
+ showStats("บันทึกผลแล้ว"+(ok?"":" (บันทึกในเครื่องไม่ได้ ใช้ปุ่มคัดลอกข้อมูลเก็บไว้)"));
+}
+const RL={W:"ชนะ",D:"เสมอ",L:"แพ้"};
+function showStats(msg){
+ $("start").style.display="none";$("game").style.display="none";const el=$("stats");el.style.display="block";
+ const g=load().games;
+ const c=f=>{const a=g.filter(f);return{W:a.filter(x=>x.result==="W").length,D:a.filter(x=>x.result==="D").length,L:a.filter(x=>x.result==="L").length}};
+ const row=(n,o)=>{const t=o.W+o.D+o.L;return"<tr><td>"+n+"</td><td>"+t+"</td><td>"+o.W+"</td><td>"+o.D+"</td><td>"+o.L+"</td><td>"+(t?Math.round(o.W*100/t)+"%":"-")+"</td></tr>"};
+ const head="<tr><th></th><th>เกม</th><th>ชนะ</th><th>เสมอ</th><th>แพ้</th><th>ชนะ%</th></tr>";
+ let h=(msg?"<div class='card'>"+msg+"</div>":"")+"<div class='card'><table>"+head+
+  row("ทั้งหมด",c(()=>true))+row("ฉันเริ่มก่อน",c(x=>x.iStarted))+row("เขาเริ่มก่อน",c(x=>!x.iStarted))+"</table></div>";
+ const ob=OPEN.map(o=>({n:o.name,o:c(x=>x.openId===o.id)})).filter(x=>x.o.W+x.o.D+x.o.L>0)
+  .sort((a,b)=>{const f=x=>(x.o.W+0.5*x.o.D)/(x.o.W+x.o.D+x.o.L);return f(b)-f(a)});
+ h+="<div class='card'><b>สถิติแยกตามการเปิดหมาก</b>"+(ob.length?"<table>"+head+ob.map(x=>row(x.n,x.o)).join("")+"</table>":"<p>ยังไม่มีเกมที่ใช้สมุดเปิด</p>")+"</div>";
+ h+="<div class='card'><b>ประวัติ (ล่าสุดก่อน)</b>";
+ if(!g.length)h+="<p>ยังไม่มีเกมที่บันทึก</p>";
+ g.slice().reverse().slice(0,30).forEach(x=>{
+  const mv=x.moves.map(m=>m.n+". "+(m.by==="me"?"ฉัน ":"เขา ")+m.t+(m.bk?" [สมุดเปิด]":"")+(m.sug&&m.sug!==m.t?" · ระบบแนะนำ "+m.sug:"")).join("<br>");
+  h+="<div class='gm' onclick=\"tgm("+x.id+")\">"+new Date(x.date).toLocaleString("th-TH")+" · <b>"+RL[x.result]+"</b> · "+(x.iStarted?"ฉันเริ่ม":"เขาเริ่ม")+(x.openName?" · "+x.openName:"")+" · "+x.moves.length+" ตา</div><div class='mv' id='m"+x.id+"'>"+mv+"</div>";
+ });
+ h+="</div><div class='row'><button onclick='toStart()'>กลับ</button><button onclick='exportData()'>คัดลอกข้อมูล (JSON)</button><button id='dl' onclick='delAll()'>ลบสถิติ</button></div><p id='exm' class='lg'></p><textarea id='ex' readonly></textarea>";
+ if(!storeOk)h+="<p class='lg'>เบราว์เซอร์นี้เก็บข้อมูลถาวรไม่ได้ ข้อมูลจะหายเมื่อปิดหน้า ให้กดคัดลอกข้อมูลเก็บไว้</p>";
+ el.innerHTML=h;delArm=false;
+}
+function tgm(id){const e=$("m"+id);e.style.display=e.style.display==="block"?"none":"block"}
+function exportData(){
+ const s=JSON.stringify(load(),null,1),ta=$("ex");ta.style.display="block";ta.value=s;ta.select();
+ try{navigator.clipboard.writeText(s)}catch(e){}
+ $("exm").textContent="คัดลอกแล้ว ถ้าไม่ติด ให้กดค้างที่กล่องแล้วเลือกคัดลอก";
+}
+function delAll(){
+ if(!delArm){delArm=true;$("dl").textContent="กดอีกครั้งเพื่อยืนยันลบ";return}
+ store({games:[]});showStats("ลบสถิติแล้ว");
+}
+function togTrail(){trail=!trail;$("tr").textContent="เงาตาล่าสุด: "+(trail?"เปิด":"ปิด");render()}
+function togFly(){flyLand=!flyLand;$("rf").textContent="ฮอสลงไกลได้: "+(flyLand?"เปิด":"ปิด");after()}
+function togMax(){maxRule=!maxRule;$("rm").textContent="บังคับกินมากสุด: "+(maxRule?"เปิด":"ปิด");after()}
+function toggleAuto(){
+ auto=!auto;$("au").textContent="เดินอัตโนมัติ: "+(auto?"เปิด":"ปิด");
+ if(auto&&sug&&turn===my&&!over)play(sug);else render();
+}
+</script>
+</body>
+</html>
