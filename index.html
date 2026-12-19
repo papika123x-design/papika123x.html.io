@@ -61,7 +61,8 @@ textarea{width:100%;height:140px;background:var(--card);color:var(--fg);border:1
 <div id="st"></div>
 <div id="bd"></div>
 <div class="row"><button id="bu" onclick="useSug()" style="display:none">เดินตามแนะนำ</button><button id="au" onclick="toggleAuto()">เดินอัตโนมัติ: เปิด</button></div>
-<div class="row"><button id="rf" onclick="togFly()">ฮอสลงไกลได้: เปิด</button><button id="rm" onclick="togMax()">บังคับกินมากสุด: ปิด</button></div>
+<div class="row"><button id="rc" onclick="togFar()">ฮอสกินข้ามช่องว่าง: ปิด</button></div>
+<div class="row"><button id="rf" onclick="togFly()">ฮอสลงไกลได้: ปิด</button><button id="rm" onclick="togMax()">บังคับกินมากสุด: ปิด</button></div>
 <div class="row"><button id="tr" onclick="togTrail()">เงาตาล่าสุด: เปิด</button></div>
 <div class="row"><button class="rw" onclick="finish('W')">ชนะ</button><button class="rd" onclick="finish('D')">เสมอ</button><button class="rl" onclick="finish('L')">แพ้</button></div>
 <div class="row"><button onclick="undo()">ย้อน</button><button onclick="flip=!flip;render()">กลับด้าน</button><button onclick="toStart()">เริ่มใหม่</button></div>
@@ -86,7 +87,7 @@ const OPEN=[
  OPEN.forEach(o=>h+='<option value="'+o.id+'">'+o.name+'</option>');
  h+='<option value="none">ไม่ใช้สมุดเปิด (เดินตัวแรกเอง)</option>';$("opsel").innerHTML=h})();
 
-let trail=true,flyLand=true,maxRule=false,log=[],saved=false,delArm=false,book=null,sugBook=false;
+let trail=true,flyLand=false,farCap=false,maxRule=false,log=[],saved=false,delArm=false,book=null,sugBook=false;
 const KEY="thaiCheckersV1";let mem={games:[]},storeOk=true;
 function load(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){storeOk=false}return mem}
 function store(d){mem=d;try{localStorage.setItem(KEY,JSON.stringify(d));return true}catch(e){storeOk=false;return false}}
@@ -103,7 +104,7 @@ function canCap(b,r,c,col,k){
  for(const [dr,dc] of D){
   if(!k&&dr!==col)continue;
   let rr=r+dr,cc=c+dc;
-  if(k)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
+  if(k&&farCap)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
   if(!inb(rr,cc))continue;
   if(b[rr*8+cc]*col>=0)continue;
   const lr=rr+dr,lc=cc+dc;
@@ -116,7 +117,7 @@ function rec(b,r,c,col,k,path,cp,out){
  for(const [dr,dc] of D){
   if(!k&&dr!==col)continue;
   let rr=r+dr,cc=c+dc;
-  if(k)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
+  if(k&&farCap)while(inb(rr,cc)&&b[rr*8+cc]===0){rr+=dr;cc+=dc}
   if(!inb(rr,cc))continue;
   const m=rr*8+cc,q=b[m];
   if(q*col>=0)continue;
@@ -342,7 +343,7 @@ function render(){
 function finish(res){
  if(saved){$("st").textContent="เกมนี้บันทึกแล้ว";return}
  if(!log.length){$("st").textContent="ยังไม่มีตาเดินให้บันทึก";return}
- const g={id:Date.now(),date:new Date().toISOString(),iStarted:my===1,result:res,flyLand,maxRule,auto,perspective:my,
+ const g={id:Date.now(),date:new Date().toISOString(),iStarted:my===1,result:res,flyLand,farCap,maxRule,auto,perspective:my,
   openId:book?book.id:null,openName:book?book.name:null,bookUsed:book?book.used.length:0,bookLen:book?book.mv.length:0,
   moves:log.slice()};
  const d=load();d.games.push(g);const ok=store(d);saved=true;tok++;
@@ -381,6 +382,7 @@ function delAll(){
  store({games:[]});showStats("ลบสถิติแล้ว");
 }
 function togTrail(){trail=!trail;$("tr").textContent="เงาตาล่าสุด: "+(trail?"เปิด":"ปิด");render()}
+function togFar(){farCap=!farCap;$("rc").textContent="ฮอสกินข้ามช่องว่าง: "+(farCap?"เปิด":"ปิด");after()}
 function togFly(){flyLand=!flyLand;$("rf").textContent="ฮอสลงไกลได้: "+(flyLand?"เปิด":"ปิด");after()}
 function togMax(){maxRule=!maxRule;$("rm").textContent="บังคับกินมากสุด: "+(maxRule?"เปิด":"ปิด");after()}
 function toggleAuto(){
